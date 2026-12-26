@@ -728,7 +728,7 @@ const QUIZZES={
  ]
 };
 const GAME_NAMES={rank:'Dienstgrad-Erkennung',radio:'Funkalphabet',rules:'Regelkunde',mission:'Einsatzwissen'};
-const GAME_BADGES=[{at:50,name:'Rekrut',icon:'🎖️'},{at:150,name:'Dienstgrad-Kenner',icon:'⭐'},{at:300,name:'Funk-Profi',icon:'📻'},{at:500,name:'Feldjäger-Wissensprofi',icon:'🏅'},{at:800,name:'Elite-Kenner',icon:'🛡️'}];
+const GAME_BADGES=[{at:500,name:'Rekrut',icon:'🎖️'},{at:1500,name:'Dienstgrad-Kenner',icon:'⭐'},{at:3000,name:'Funk-Profi',icon:'📻'},{at:5000,name:'Feldjäger-Wissensprofi',icon:'🏅'},{at:8000,name:'Elite-Kenner',icon:'🛡️'}];
 function rankPicture(q){return `<div class="rankpic" role="img" aria-label="Grafische Darstellung eines Dienstgradabzeichens"><div class="rankpatch">${q.stars?'<b>'+('★'.repeat(q.stars))+'</b>':''}${Array.from({length:q.stripes||0},()=>'<i></i>').join('')}</div><span class="mu">Abzeichen erkennen</span></div>`}
 function quizStart(k){if(!QUIZZES[k])return;ui.quiz={kind:k,idx:0,correct:0};ui.quizResult=null;render()}
 async function quizAnswer(n){const z=ui.quiz;if(!z)return;const q=QUIZZES[z.kind][z.idx];if(!q)return;z.correct+=n===q.a?1:0;z.idx++;if(z.idx<QUIZZES[z.kind].length){ui.quiz=z;render();return}
