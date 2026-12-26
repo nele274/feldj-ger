@@ -302,8 +302,9 @@ const stag=s=>`<span class="tag ${['Genehmigt','Angenommen','Erledigt','Abgeschl
 function val(c,k,r){const f=EN[c].f.find(x=>x[0]===k),v=r[k];if(k==='createdBy')return esc(S.staff[v]?.name||'–');if(k==='num')return esc(r.num);if(k==='mid')return esc(mem(v));if(k==='status'||k==='prio'||k==='dstat')return v?stag(v):'–';if(k==='updBy')return esc(v||'');if(k==='due'&&v&&v<today()&&r.status!=='Erledigt')return `<span class="tag r">${esc(v)} überfällig</span>`;return esc(v??'–')}
 const lab=(c,k)=>k==='num'?'Nr.':k==='status'?'Status':k==='createdBy'?'Eingetragen von':k==='rank0'?'Bisheriger Dienstgrad':k==='updBy'?'Bearbeiter':(EN[c].f.find(x=>x[0]===k)||[0,k])[1];
 async function put(c,id,data,act){
- const b=S[c]?.[id],n={...(b||{}),...data,id,upd:T(),updBy:uname};delete n.id;n.hist=[...(b?.hist||[]),{t:T(),u:uname,a:act}];
+ const b=S[c]?.[id],n={...(b||{}),...data,id,upd:T(),updBy:uname};
  const ch=Object.keys(data).filter(k=>JSON.stringify(b?.[k]??'')!==JSON.stringify(data[k])).map(k=>[k,String(b?.[k]??'').slice(0,300),String(data[k]).slice(0,300)]);
+ delete n.id;n.hist=[...(b?.hist||[]),{t:T(),u:uname,a:act,ch:ch.slice(0,30)}];
  await db.collection(c).doc(id).set(n);
  await alog({t:T(),u:uname,uid,act,c,rid:id,num:n.num||id,ch:ch.slice(0,30)});
  S[c]=S[c]||{};S[c][id]={...n,id};return S[c][id]}
@@ -317,7 +318,7 @@ async function effects(c,r){
   await put('members',m.id,d,t+' genehmigt ('+r.num+')');await mirror('members',S.members[m.id])}
  if(c==='apps'&&r.status==='Angenommen'&&!list('members').some(m=>normRoblox(m.roblox)===normRoblox(r.name))){
   const num=nextPN();await mkRec('members',num,{roblox:r.name,discord:r.discord||'',rank:RK[0],dstat:'Probezeit',join:today(),notes:'Aus Bewerbung '+r.num},'Mitglied aus Bewerbung aufgenommen')}
- if(c==='complaints'&&['Ermahnung','Verwarnung','Disziplinarmaßnahme'].includes(r.dec)&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{discipl:(m.discipl?m.discipl+'\\n':'')+today()+' – '+r.dec+' ('+r.num+')'},r.dec+' aus '+r.num);await mirror('members',S.members[m.id])}}
+ if(c==='complaints'&&['Ermahnung','Verwarnung','Disziplinarmaßnahme'].includes(r.dec)&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{discipl:(m.discipl?m.discipl+'\n':'')+today()+' – '+r.dec+' ('+r.num+')'},r.dec+' aus '+r.num);await mirror('members',S.members[m.id])}}
 const nextPN=()=>'FJ-'+String(Math.max(0,...list('members').map(m=>+String(m.num).slice(3)||0))+1).padStart(4,'0');
 const genNum=c=>{let n;do n=EN[c].pre+'-'+new Date().getFullYear()+'-'+T().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*36).toString(36).toUpperCase();while(S[c]?.[n]);return n};
 async function mkRec(c,num,data,act){const r=await put(c,num,{...data,num,createdBy:uid,createdAt:T(),arch:false},act);await mirror(c,r);await effects(c,r);return r}
@@ -743,7 +744,7 @@ function open(c,id){const e=EN[c],r=id?S[c][id]:{},isN=!id,rl=role();let canW=e.
  ${c==='members'&&r.discipl?`<h2 style="margin-top:12px">Verwarnungen / Disziplinarmaßnahmen</h2><pre style="white-space:pre-wrap;margin:0">${esc(r.discipl)}</pre>`:''}
  ${fl.some(x=>x[4])?`<div style="margin-top:12px"><label class="mu">Begründung der Entscheidung (Pflicht)</label><textarea id="why"></textarea><div class="bar" style="margin:6px 0 0">${TPL.map(t=>`<button type="button" data-tpl="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`:''}
  <div class="bar" style="margin-top:12px">${canW?`<button class="p" id="sv">Speichern</button>`:''}${fl.map((x,i)=>`<button data-fl="${i}">${x[1]}</button>`).join('')}${!isN&&canW&&c!=='akten'?`<button id="ac">${r.arch?'Wiederherstellen':'Archivieren'}</button>`:''}</div>
- ${isN?'':`<div style="margin-top:8px"><input id="cm" placeholder="Interner Kommentar …" style="width:75%"> <button id="cb">Senden</button></div>${rel}<h2 style="margin-top:14px">Bearbeitungsverlauf</h2>${(r.hist||[]).slice().reverse().map(h=>`<div class="li">${esc(h.a)} <span class="mu">· ${esc(h.u)} · ${fd(h.t)}</span></div>`).join('')}`}`;
+ ${isN?'':`<div style="margin-top:8px"><input id="cm" placeholder="Interner Kommentar …" style="width:75%"> <button id="cb">Senden</button></div>${rel}<h2 style="margin-top:14px">Bearbeitungsverlauf</h2>${(r.hist||[]).slice().reverse().map(h=>`<div class="li">${esc(h.a)} <span class="mu">· ${esc(h.u)} · ${fd(h.t)}</span>${h.ch?.length?"<div class=\"mu\" style=\"margin-top:4px\">Geändert: "+esc(h.ch.map(x=>x[0]).join(", "))+"</div>":""}</div>`).join('')}`}`;
  $('#md').style.display='flex';$('#cx').onclick=close;ui.mo=isN?null:{c,id,upd:r.upd};draftInit(c,id,isN,r);
  const busy=async fn=>{try{await fn()}catch(x){toast('Speichern fehlgeschlagen: '+(x.message||x.code||x),1);slog('Speichern fehlgeschlagen',(x.message||x.code||x))}};
  const read=async()=>{const fm=new FormData($('#fm')),d={};e.f.forEach(f=>{if(f[2]!=='f')d[f[0]]=String(fm.get(f[0])??'').slice(0,8000)});const ft=e.f.find(x=>x[2]==='f');if(ft){const file=fm.get(ft[0]);if(file&&file.size){const u=await assets.upload(file);d[ft[0]]=u.url;d.fname=file.name}else d[ft[0]]=r[ft[0]]||''}return d};
