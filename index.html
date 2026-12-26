@@ -162,6 +162,22 @@ button{min-height:38px;border-radius:10px;font-weight:500}button.p{font-weight:7
 <div id="md"><div class="box" id="mb"></div></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+window.__fjEarlyScriptError=null;
+window.addEventListener('error',function(e){
+ if(!window.__fjEarlyScriptError){
+  window.__fjEarlyScriptError={message:e.message||'Unbekannter Skriptfehler',source:e.filename||'',line:e.lineno||0,column:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack):''};
+  console.error('FJ EARLY SCRIPT ERROR',window.__fjEarlyScriptError);
+ }
+});
+window.addEventListener('unhandledrejection',function(e){
+ if(!window.__fjEarlyScriptError){
+  const x=e.reason||{};
+  window.__fjEarlyScriptError={message:String(x.message||x),source:'unhandledrejection',line:0,column:0,stack:String(x.stack||'')};
+  console.error('FJ EARLY PROMISE ERROR',window.__fjEarlyScriptError);
+ }
+});
+</script>
+<script>
 // Supabase compatibility layer for the original portal's Firestore-style data API.
 const SUPABASE_URL = 'https://vpxgjzbptfnsrzrnxndo.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_bo68zX2qVANCUemJOD977Q_I_2dSNF-';
@@ -801,4 +817,4 @@ window.startOriginalPortal=async function(){db=window.dbCompat||db;user=window.u
  subs(['staff','portal','plan','wall','profiles','org','rules','handbook','settings','dm']);const go=()=>{if(role()==='DL')subs(['invites','claims']);subs(['chat','ideas']);const r=role();subs(['perm']);subs(Object.keys(EN).filter(c=>ok(c)||owner));if(r!=='M'||owner)subs(['abm']);if(r!=='M')subs(['audit']);if(['DL','LPA'].includes(r))subs(['audit','beschw','seclog','reports','backupmeta'])};
  setInterval(beat,60000);setTimeout(beat,2500);const iv=setInterval(()=>{if(ready){{let l=pf('land');try{if(l==='last')l=localStorage.getItem('fjlast')||'home'}catch(e){}if(l!=='home'&&ok(l))cur=l}setTimeout(dcSync,3500);go();slog('Anmeldung','Sitzung gestartet · '+rlab());setTimeout(autoReport,6000);idleInit();setTimeout(integrity,5000);setInterval(integrity,45000);setTimeout(autoBackup,9000);setTimeout(()=>{ui.prev=S.profiles?.[uid]?.seen},1800);setTimeout(welcome,2200);applyPrefs();setInterval(autoBackup,36e5);clearInterval(iv)}},200);
  db.collection('staff').onSnapshot(()=>go())}
-</script><script>portalStart().catch(e=>{const m=document.querySelector('#main');m.innerHTML='<h1>Portal konnte nicht gestartet werden</h1><p>'+String(e?.message||e)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#f5a46b">'+String(e?.stack||'Kein Stack verfügbar')+'</pre><p class="mu">Build: fj-start-debug-20261226</p>';console.error('Portal startup failed:',e)})</script></body></html>
+</script><script>portalStart().catch(e=>{const m=document.querySelector('#main');const first=window.__fjEarlyScriptError;const esc=x=>String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));m.innerHTML='<h1>Portal konnte nicht gestartet werden</h1><p>'+esc(e?.message||e)+'</p>'+(first?'<h2>Erster Fehler im Hauptskript</h2><p>'+esc(first.message)+'</p><p>'+esc(first.source)+' · Zeile '+first.line+' · Spalte '+first.column+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#f5a46b">'+esc(first.stack)+'</pre>':'<p>Kein früherer Skriptfehler abgefangen.</p>')+'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e?.stack||'Kein Stack verfügbar')+'</pre><p class="mu">Build: fj-start-debug-20261226b</p>';console.error('Portal startup failed:',e,first)})</script></body></html>
