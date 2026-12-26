@@ -583,7 +583,7 @@ function csvOpen(){const L=ui.lr;if(!L)return;const e=EN[L.c],cols=['num',...e.c
 (()=>{let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy>60||innerWidth>800)return;const c=document.body.classList;if(dx>70&&sx<28)c.add('navopen');else if(dx<-70&&c.contains('navopen'))c.remove('navopen')},{passive:true})})();
 
 // ---------- Release: Verbindung, Fehler, Systemprüfung, Einrichtung
-let errN=0;addEventListener('error',e=>{if(errN++<5){toast('Unerwarteter Fehler: '+String(e.message||'').slice(0,80),1);try{slog('Skriptfehler',(e.message||'')+' @'+cur)}catch(x){}}});
+let errN=0;addEventListener('error',e=>{if(errN++<5){const detail=[e.message||'Unbekannter Fehler','Datei: '+(e.filename||''),'Zeile: '+(e.lineno||0)+', Spalte: '+(e.colno||0),'Ansicht: '+cur,'Stack: '+(e.error?.stack||'kein Stack')].join('\n');console.error('Feldjäger Laufzeitfehler',detail);toast('Fehler in '+cur+': '+String(e.message||'').slice(0,100),1);try{slog('Skriptfehler',detail.slice(0,4500))}catch(x){}}});
 addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reason.message||e.reason);if(errN++<5){toast('Aktion fehlgeschlagen: '+m.slice(0,80),1);try{slog('Aktion fehlgeschlagen',m)}catch(x){}}});
 document.body.insertAdjacentHTML('beforeend','<div id="net" class="net" hidden>⚠️ Keine Verbindung – Änderungen können gerade nicht gespeichert werden.</div>');
 const netUp=()=>{const n=$('#net');if(n)n.hidden=navigator.onLine};addEventListener('offline',netUp);addEventListener('online',()=>{netUp();toast('Wieder online')});
