@@ -630,7 +630,14 @@ function md(t){const o=[];let ul=0,ol=0;const cl=()=>{if(ul){o.push('</ul>');ul=
  for(const l of esc(t).split('\n')){let m;if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!ul){cl();o.push('<ul>');ul=1}o.push('<li>'+inl(m[1])+'</li>')}else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(!ol){cl();o.push('<ol>');ol=1}o.push('<li>'+inl(m[1])+'</li>')}else{cl();if(l.trim())o.push('<p>'+inl(l)+'</p>')}}cl();return o.join('')}
 function kiLim(){const n=T();let a=[];try{a=JSON.parse(localStorage.getItem('fjki')||'[]').filter(t=>n-t<6e5)}catch(e){}if(a.length>=15&&role()!=='DL')throw Error('Zu viele KI-Anfragen – bitte ein paar Minuten warten.');a.push(n);try{localStorage.setItem('fjki',JSON.stringify(a))}catch(e){}}
 const kiErr=e=>e&&e.code==='not_granted'?'Die Nutzung der KI wurde nicht erlaubt.':e&&e.code==='rate_limited'?'Zu viele Anfragen – bitte kurz warten.':(e&&e.message)||'KI nicht erreichbar';
-async function askKI(){throw Error('Der KI-Assistent ist außerhalb von Claude nicht aktiviert. Alle übrigen Portalbereiche laufen unabhängig.')}
+async function askKI(hist,q,priv,onDelta,save){
+ const history=(Array.isArray(hist)?hist:[]).filter(m=>!m.err).slice(-8).map(m=>({role:m.role==='ai'?'assistant':'user',content:String(m.text||'').slice(0,1000)}));
+ const {data,error}=await sb.functions.invoke('feldjaeger-ai',{body:{question:String(q||'').slice(0,1200),history}});
+ if(error)throw error;
+ if(data?.error){const e=new Error(data.error==='openai_key_missing'?'Die KI ist noch nicht freigeschaltet. Der OpenAI-Schlüssel fehlt in Supabase.':data.error==='not_granted'?'Dein Konto ist noch nicht für die KI freigeschaltet.':data.error==='rate_limited'?'Zu viele Anfragen – bitte kurz warten.':'Die KI ist gerade nicht erreichbar.');e.code=data.error;throw e}
+ const parsed=kiParse(data?.answer||'');
+ return {...parsed,src:Array.isArray(data?.sources)?data.sources:[]};
+}
 const SAV=()=>false;
 const kiRef=()=>SAV()?db.collection('kichat'):db.collection('data/users/'+uid+'/kichat');
 function kiSub(){if(ui.kis||!db)return;ui.kis=1;kiRef().onSnapshot(sn=>{S.kichat={};sn.docs.forEach(d=>{const v=d.data();if(!SAV()||v.uid===uid)S.kichat[d.id]={...v,id:d.id}});sched('kichat')},()=>{})}
