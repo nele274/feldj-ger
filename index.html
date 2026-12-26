@@ -694,7 +694,7 @@ function kitrain(m){if(!owner&&!ui.kiTrainer){m.innerHTML='<h1>KI-Training</h1><
 
 // ---------- Live, Sichtbarkeit, Entwürfe
 const RLN={DL:'Divisionsleitung/Stellv.',LPA:'Leitung/Kompaniefeldwebel',PA:'Personalabteilung/Kompanietruppführer',FK:'Führungskräfte',M:'Mitglieder'};
-function visInfo(c){const v=EN[c].v||[],n=list('staff').filter(x=>v.includes(RM[x.role]||x.role)).length;return 'Sichtbar für: '+v.map(r=>RLN[r]).join(', ')+' ('+n+' Personen)'}
+function visInfo(c){const v=EN[c]?.v||[],n=list('staff').filter(x=>v.includes(RM[x.role]||x.role)).length;return 'Sichtbar für: '+v.map(r=>RLN[r]).join(', ')+' ('+n+' Personen)'}
 const visTxt=c=>{const e=EN[c];if(!e)return '';const v=e.v||[],n=list('staff').filter(x=>v.includes(RM[x.role]||x.role)).length;return n?' · sichtbar für '+n+' Personen':''};
 const NS=()=>{try{return +localStorage.getItem('fjnseen')||0}catch(e){return 0}};
 function ntfItems(){return list('audit').filter(x=>x.uid!==uid&&x.act&&(!EN[x.c]||ok(x.c))).sort((a,b)=>b.t-a.t).slice(0,30)}
