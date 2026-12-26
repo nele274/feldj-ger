@@ -311,13 +311,13 @@ async function mirror(c,r){const e=EN[c];if(!e.cat)return;
  await db.collection('akten').doc(r.num).set({num:r.num,cat:e.cat,subject:e.ti(r),mid:r.mid||'',status:c==='members'?'Abgeschlossen':(r.status||'Neu'),prio:r.prio||'Normal',owner:r.owner||'',desc:'Verknüpfter Vorgang: '+e.n,decision:r.dec?r.dec+' – '+(r.decWhy||''):'',ref:c+'/'+r.id,createdBy:r.createdBy,createdAt:r.createdAt,arch:!!r.arch,upd:T(),updBy:uname,hist:[]})}
 const normRoblox=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-DE');
 async function effects(c,r){
- if(c==='promos'&&r.status==='Genehmigt'&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{rank:r.newrank,pos:m.pos||''},'Beförderung genehmigt ('+r.num+'): '+(m.rank||'–')+' → '+r.newrank)}
+ if(c==='promos'&&r.status==='Genehmigt'&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{rank:r.newrank,pos:m.pos||''},'Beförderung genehmigt ('+r.num+'): '+(m.rank||'–')+' → '+r.newrank);await mirror('members',S.members[m.id])}
  if(c==='transfers'&&r.status==='Genehmigt'&&S.members[r.mid]){const m=S.members[r.mid],t=r.type,v=r.newv||'',d={};
   if(['Interne Versetzung','Abteilungswechsel'].includes(t))d.dept=v;else if(t==='Positionsänderung')d.pos=v;else if(t==='Statusänderung')d.dstat=v;else if(t==='Austritt')d.dstat='Ausgetreten';else if(t==='Entlassung')d.dstat='Entlassen';else if(t==='Wiederaufnahme')d.dstat='Aktiv';else if(t==='Aufnahme')d.dstat='Probezeit';
-  await put('members',m.id,d,t+' genehmigt ('+r.num+')')}
+  await put('members',m.id,d,t+' genehmigt ('+r.num+')');await mirror('members',S.members[m.id])}
  if(c==='apps'&&r.status==='Angenommen'&&!list('members').some(m=>normRoblox(m.roblox)===normRoblox(r.name))){
   const num=nextPN();await mkRec('members',num,{roblox:r.name,discord:r.discord||'',rank:RK[0],dstat:'Probezeit',join:today(),notes:'Aus Bewerbung '+r.num},'Mitglied aus Bewerbung aufgenommen')}
- if(c==='complaints'&&['Ermahnung','Verwarnung','Disziplinarmaßnahme'].includes(r.dec)&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{discipl:(m.discipl?m.discipl+'\n':'')+today()+' – '+r.dec+' ('+r.num+')'},r.dec+' aus '+r.num)}}
+ if(c==='complaints'&&['Ermahnung','Verwarnung','Disziplinarmaßnahme'].includes(r.dec)&&S.members[r.mid]){const m=S.members[r.mid];await put('members',m.id,{discipl:(m.discipl?m.discipl+'\\n':'')+today()+' – '+r.dec+' ('+r.num+')'},r.dec+' aus '+r.num);await mirror('members',S.members[m.id])}}
 const nextPN=()=>'FJ-'+String(Math.max(0,...list('members').map(m=>+String(m.num).slice(3)||0))+1).padStart(4,'0');
 const genNum=c=>{let n;do n=EN[c].pre+'-'+new Date().getFullYear()+'-'+T().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*36).toString(36).toUpperCase();while(S[c]?.[n]);return n};
 async function mkRec(c,num,data,act){const r=await put(c,num,{...data,num,createdBy:uid,createdAt:T(),arch:false},act);await mirror(c,r);await effects(c,r);return r}
