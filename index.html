@@ -646,7 +646,6 @@ function setup(){if(role()!=='DL')return '';try{if(localStorage.getItem('fjsetup
  const st=[[list('staff').length>=2,'Rollen vergeben','users'],[list('org').length>=3,'Organigramm pflegen','org'],[list('rules').length>=2,'Regelwerk eintragen','rules'],[list('backupmeta').length>=1,'Erste Datensicherung','backup'],[hasPin(),'Sperr-PIN setzen','settings'],[list('curr').length>=1,'Ausbildungsplan anlegen','curr'],[list('medal').length>=1,'Auszeichnungen anlegen','med']],d=st.filter(x=>x[0]).length;if(d===st.length)return '';
  return `<div class="card" style="margin-bottom:12px;border-color:var(--or)"><div class="bar" style="justify-content:space-between;margin:0"><h2 style="margin:0">🚀 Einrichtung (${d}/${st.length})</h2><button data-dismiss="1">Ausblenden</button></div><div class="prg"><i style="width:${Math.round(d/st.length*100)}%"></i></div><div style="display:flex;flex-wrap:wrap;gap:6px">${st.map(x=>`<button class="${x[0]?'':'p'}" data-go="${x[2]}">${x[0]?'✔':'○'} ${x[1]}</button>`).join('')}</div></div>`}
 
-// ---------- KI-Funktionen entfernt
 // ---------- Live, Sichtbarkeit, Entwürfe
 const RLN={DL:'Divisionsleitung/Stellv.',LPA:'Leitung/Kompaniefeldwebel',PA:'Personalabteilung/Kompanietruppführer',FK:'Führungskräfte',M:'Mitglieder'};
 function visInfo(c){const v=EN[c]?.v||[],n=list('staff').filter(x=>v.includes(RM[x.role]||x.role)).length;return 'Sichtbar für: '+v.map(r=>RLN[r]).join(', ')+' ('+n+' Personen)'}
